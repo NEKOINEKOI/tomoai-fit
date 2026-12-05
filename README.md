@@ -102,8 +102,11 @@ tomo-fit/
 **只装 Skill：想让 Agent 帮你装好，把下面这段直接复制发给你的 Agent**
 
 ```text
-帮我把 tomo-fit 装成 skill（放进你 agent 的 skills 目录），装好重启会话。
+帮我从 https://github.com/NEKOINEKOI/tomoai-fit 克隆仓库，把里面的 tomo-fit 目录放进你的 skills 目录，装好后告诉我需要重启会话。
 ```
+
+> 如果你已经把仓库下载到本地了，把"克隆仓库"改成"用 <你放仓库的路径>"就行。
+> 如果你的 Agent 是网页版、没有本地文件权限，这段它做不了——直接把 `SKILL.md` 的内容贴给它，并说"以下规则请照做"。
 
 ### 方式二：Skill + 工作台（AI 出方案，本地页面记数据）
 
@@ -120,8 +123,11 @@ tomo-fit/
 **Skill + 工作台：想让 Agent 帮你装好，把下面这段直接复制发给你的 Agent**
 
 ```text
-帮我把 tomo-fit 装成 skill（放进你 agent 的 skills 目录），装好重启会话。
+帮我从 https://github.com/NEKOINEKOI/tomoai-fit 克隆仓库，把里面的 tomo-fit 目录放进你的 skills 目录，装好后告诉我需要重启会话。
 ```
+
+> 如果你已经把仓库下载到本地了，把"克隆仓库"改成"用 <你放仓库的路径>"就行。
+> 如果你的 Agent 是网页版、没有本地文件权限，这段它做不了——直接把 `SKILL.md` 的内容贴给它，并说"以下规则请照做"。
 
 **工作台怎么打开（这步 Agent 帮不了）**
 
