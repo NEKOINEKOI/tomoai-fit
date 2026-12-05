@@ -40,7 +40,7 @@ check('知识库01 含项目最终理念', p01.includes('项目最终理念'));
 const p02 = read('references/02-life-sop.md');
 check('知识库02 含睡眠管理', p02.includes('睡眠管理'));
 check('知识库02 含卤鸡腿公式', p02.includes('卤鸡腿万能公式'));
-check('知识库02 香料配方标注待补充', p02.includes('待创作者补充'));
+check('知识库02 香料配方已补充', p02.includes('草果') && p02.includes('二荆条') && p02.includes('白豆蔻'));
 check('知识库02 含甜品方案', p02.includes('家庭甜品方案'));
 check('知识库02 含外卖食堂', p02.includes('外卖与食堂'));
 
