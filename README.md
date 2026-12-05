@@ -51,6 +51,7 @@
 ```
 tomo-fit/
   SKILL.md                        路由器（常驻规则与知识库路由）
+  HEALTH-KNOWLEDGE.md            独立整理的健康知识库（理念 / 生活SOP / 证据分级与冲突裁决）
   references/
     01-philosophy.md               创作者理念与实践方法
     02-life-sop.md                 饮食、采购、备餐、饮水、睡眠、运动
