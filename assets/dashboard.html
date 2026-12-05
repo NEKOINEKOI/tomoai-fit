@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>TOMOAI Fit · 健康管理工作台</title>
+<style>
+  :root{
+    /* 原始值 */
+    --v50:#f7f4ff; --v100:#eee8ff; --v200:#ddd0ff; --v300:#c3adfb;
+    --v400:#a17cf3; --v500:#7d4fe0; --v600:#6838c6; --v700:#4e269e;
+    --gray0:#fff; --gray50:#faf9fd; --gray100:#f4f1fa; --gray200:#e9e4f2;
+    --gray400:#8b849f; --gray500:#6b6480; --gray700:#3d3450; --gray900:#231b38;
+    --green:#15803d; --greenbg:#e8f7ed; --red:#c0392b; --redbg:#fdecea;
+
+    /* 语义层 */
+    --bg:var(--gray50); --surface:var(--gray0); --surface-2:var(--gray100);
+    --border:var(--gray200); --ink:var(--gray900); --ink-2:var(--gray700);
+    --muted:var(--gray500); --faint:var(--gray400);
+    --primary:var(--v600); --primary-hover:var(--v700); --primary-soft:var(--v100);
+    --accent:var(--v500); --focus:var(--v500);
+
+    /* 尺寸 */
+    --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px; --s10:40px; --s12:48px;
+    --r-sm:8px; --r-md:12px; --r-lg:18px; --r-xl:24px; --r-full:999px;
+    --shadow-sm:0 1px 2px rgba(60,35,110,.04);
+    --shadow:0 1px 3px rgba(60,35,110,.05),0 10px 28px rgba(60,35,110,.055);
+    --shadow-lg:0 18px 50px rgba(60,35,110,.10);
+    --ease:cubic-bezier(.22,1,.36,1);
+
+    --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;
+    line-height:1.6;-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  h1,h2,h3,p{margin:0}
+  :focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-sm)}
+  ::selection{background:var(--v200);color:var(--v700)}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+  .wrap{width:min(100% - 2rem,1120px);margin-inline:auto;padding-block:var(--s6) var(--s12)}
+  @media(min-width:768px){.wrap{width:min(100% - 3rem,1120px);padding-block:var(--s8) var(--s12)}}
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);flex-wrap:wrap;margin-bottom:var(--s6)}
+  .brand{display:flex;align-items:center;gap:var(--s3)}
+  .mark{width:38px;height:38px;border-radius:var(--r-md);display:grid;place-items:center;flex:none;
+    background:linear-gradient(140deg,var(--v400),var(--v700));color:#fff;font-size:13px;font-weight:800;
+    letter-spacing:-.04em;box-shadow:0 4px 14px rgba(104,56,198,.28)}
+  .brand h1{font-size:16px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+  .brand .date{font-size:11px;color:var(--faint);letter-spacing:.02em}
+  .actions{display:flex;gap:var(--s2);flex-wrap:wrap}
+  .btn{border:1px solid var(--border);background:var(--surface);color:var(--ink-2);
+    padding:8px 14px;border-radius:var(--r-full);font-size:12px;font-weight:600;
+    transition:background .18s var(--ease),border-color .18s var(--ease),transform .18s var(--ease)}
+  .btn:hover{border-color:var(--v300);background:var(--v50);transform:translateY(-1px)}
+  .btn.primary{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 4px 14px rgba(104,56,198,.22)}
+  .btn.primary:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+  .btn.quiet{background:none;border-color:transparent;color:var(--muted)}
+  .btn.quiet:hover{background:var(--surface-2);border-color:transparent}
+  .btn.danger{color:var(--red)}
+  .btn.danger:hover{background:var(--redbg);border-color:#f2c4bd}
+  .btn.sm{padding:6px 12px;font-size:11px}
+  .btn:active{transform:translateY(0)}
+
+  /* ---------- Hero ---------- */
+  .hero{position:relative;overflow:hidden;border-radius:var(--r-xl);padding:var(--s8) var(--s6);
+    background:linear-gradient(115deg,#f2ecff 0%,#faf8ff 52%,#efe7ff 100%);
+    border:1px solid #e7dbff;margin-bottom:var(--s5);min-height:196px;
+    display:flex;flex-direction:column;justify-content:center;gap:var(--s6)}
+  .hero::before{content:"";position:absolute;width:340px;height:340px;right:-70px;top:-150px;border-radius:50%;
+    background:radial-gradient(circle,rgba(161,124,243,.22),rgba(161,124,243,0) 68%);pointer-events:none}
+  .hero::after{content:"";position:absolute;width:190px;height:190px;right:66px;bottom:-120px;border-radius:50%;
+    border:1px solid rgba(125,79,224,.16);pointer-events:none}
+  .hero-in{position:relative;display:grid;gap:var(--s6);align-items:center;z-index:1}
+  @media(min-width:820px){.hero-in{grid-template-columns:minmax(0,1fr) auto}}
+  .eyebrow{font-size:11px;font-weight:700;color:var(--v600);letter-spacing:.1em;margin-bottom:var(--s3)}
+  .cheer{font-size:clamp(23px,4vw,36px);line-height:1.3;font-weight:750;letter-spacing:-.035em;
+    color:var(--v700);text-wrap:balance}
+  .cheer-sub{margin-top:var(--s3);font-size:13px;color:#635786;line-height:1.7;max-width:46ch}
+  .hero-metric{text-align:left;padding-left:var(--s5);border-left:2px solid rgba(125,79,224,.22)}
+  @media(min-width:820px){.hero-metric{text-align:right;border-left:0;border-right:2px solid rgba(125,79,224,.22);
+    padding-left:0;padding-right:var(--s6)}}
+  .hero-metric .k{font-size:11px;color:var(--muted);letter-spacing:.08em;font-weight:600}
+  .hero-metric .v{font-size:clamp(38px,6vw,62px);font-weight:800;line-height:1.05;letter-spacing:-.05em;
+    color:var(--v600);font-variant-numeric:tabular-nums;margin-top:var(--s1)}
+  .hero-metric .v small{font-size:16px;font-weight:600;letter-spacing:0;margin-left:4px;color:var(--v500)}
+
+  /* ---------- 指标卡 ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3);margin-bottom:var(--s6)}
+  @media(min-width:640px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4)}}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+    padding:var(--s5);box-shadow:var(--shadow-sm);transition:box-shadow .2s var(--ease),transform .2s var(--ease)}
+  .kpi:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+  .kpi .k{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+  .kpi .v{font-size:clamp(22px,3vw,30px);font-weight:760;letter-spacing:-.045em;line-height:1.3;
+    color:var(--v700);font-variant-numeric:tabular-nums;margin-top:6px}
+  .kpi .v small{font-size:12px;font-weight:500;letter-spacing:0;color:var(--muted);margin-left:3px}
+  .kpi .s{font-size:11px;color:var(--faint);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* ---------- 页签 ---------- */
+  .tabbar{display:flex;gap:var(--s1);padding:var(--s1);background:var(--surface-2);
+    border:1px solid var(--border);border-radius:var(--r-full);margin-bottom:var(--s5);
+    overflow-x:auto;scrollbar-width:none}
+  .tabbar::-webkit-scrollbar{display:none}
+  .tab{flex:none;white-space:nowrap;border:0;background:none;color:var(--muted);
+    padding:9px 17px;border-radius:var(--r-full);font-size:12px;font-weight:600;
+    transition:all .2s var(--ease);min-height:38px}
+  .tab:hover{color:var(--v600)}
+  .tab.active{background:var(--surface);color:var(--v700);box-shadow:var(--shadow-sm)}
+
+  .pane{display:none;animation:rise .32s var(--ease)}
+  .pane.active{display:block}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* ---------- 卡片 ---------- */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+    padding:var(--s6);box-shadow:var(--shadow-sm);margin-bottom:var(--s4)}
+  .card h2{font-size:14px;font-weight:700;letter-spacing:-.01em;margin-bottom:var(--s4);
+    display:flex;align-items:center;gap:var(--s2)}
+  .card h2::before{content:"";width:3px;height:14px;border-radius:2px;background:var(--v400);flex:none}
+  .row{display:grid;gap:var(--s4)}
+  @media(min-width:900px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+  /* 目标 */
+  .goal-figure{display:flex;align-items:baseline;gap:var(--s2);flex-wrap:wrap}
+  .goal-figure b{font-size:32px;font-weight:800;letter-spacing:-.05em;color:var(--v600);font-variant-numeric:tabular-nums}
+  .goal-figure span{font-size:13px;color:var(--muted)}
+  .bar{height:8px;background:var(--v100);border-radius:var(--r-full);overflow:hidden;margin:var(--s4) 0 var(--s2)}
+  .bar i{display:block;height:100%;border-radius:var(--r-full);
+    background:linear-gradient(90deg,var(--v400),var(--v600));transition:width .5s var(--ease)}
+  .goal-word{font-size:12px;color:var(--muted)}
+
+  /* 打卡 */
+  .checkin-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap}
+  .checkin-count{font-size:12px;color:var(--muted)}
+  .checkin-count b{color:var(--v600);font-size:16px;font-variant-numeric:tabular-nums}
+  .dots{display:grid;grid-template-columns:repeat(21,1fr);gap:5px;margin-top:var(--s5)}
+  @media(max-width:520px){.dots{grid-template-columns:repeat(14,1fr)}}
+  .dots i{aspect-ratio:1;border-radius:5px;background:var(--v100);display:block;transition:background .2s}
+  .dots i.on{background:linear-gradient(140deg,var(--v400),var(--v600))}
+  .dots i.today{box-shadow:0 0 0 2px var(--v400);outline-offset:1px}
+
+  /* 图表 */
+  .chart{width:100%;height:210px;display:block}
+  .legend{display:flex;gap:var(--s4);font-size:11px;color:var(--muted);margin-top:var(--s2)}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+
+  /* 反馈 */
+  .feedback{background:linear-gradient(100deg,var(--v50),#fff);border:1px solid var(--v100);
+    border-left:3px solid var(--v500);border-radius:var(--r-md);padding:var(--s5);
+    font-size:14px;line-height:1.8;color:var(--ink-2)}
+  .report{border:1px solid var(--border);border-radius:var(--r-md);padding:var(--s4);margin-top:var(--s3)}
+  .report .date{font-size:11px;color:var(--v600);font-weight:700;margin-bottom:var(--s2)}
+  .report div:not(.date){font-size:12px;color:var(--muted)}
+
+  /* 表单 */
+  .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:var(--s3)}
+  label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px;letter-spacing:.02em}
+  input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r-md);
+    background:var(--gray50);font-size:16px;transition:border-color .18s,box-shadow .18s;color:var(--ink)}
+  @media(min-width:640px){input,select,textarea{font-size:13px}}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--v300);box-shadow:0 0 0 3px var(--v100);background:#fff}
+  input::placeholder,textarea::placeholder{color:var(--faint)}
+  textarea{resize:vertical;line-height:1.6}
+  .form-actions{display:flex;gap:var(--s2);margin-top:var(--s4);flex-wrap:wrap}
+  .fine{font-size:10px;color:var(--faint);margin-top:var(--s3)}
+
+  /* 表格 */
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+  th{font-size:11px;color:var(--muted);font-weight:600;background:var(--gray50)}
+  td.num{font-variant-numeric:tabular-nums}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:var(--v50)}
+  .empty{border:1px dashed var(--border);border-radius:var(--r-md);padding:var(--s8);
+    text-align:center;color:var(--faint);font-size:12px}
+
+  /* 周食谱 */
+  .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--s2)}
+  @media(max-width:1080px){.week{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  @media(max-width:700px){.week{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:480px){.week{grid-template-columns:1fr}}
+  .day{border:1px solid var(--border);border-radius:var(--r-md);padding:var(--s3);background:var(--gray50);min-width:0}
+  .day.today{border-color:var(--v300);background:var(--v50);box-shadow:0 0 0 2px var(--v100)}
+  .day h3{font-size:11px;color:var(--muted);font-weight:700;margin-bottom:var(--s2);letter-spacing:.04em;
+    display:flex;align-items:center;justify-content:space-between}
+  .day.today h3{color:var(--v600)}
+  .day h3 em{font-style:normal;font-size:9px;background:var(--v500);color:#fff;padding:1px 6px;border-radius:var(--r-full)}
+  .day textarea{font-size:11px;min-height:70px;padding:8px;margin-bottom:5px;background:#fff}
+
+  /* 采购 */
+  .shop{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s2);border-bottom:1px solid var(--border)}
+  .shop:last-child{border-bottom:0}
+  .shop input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--v500);cursor:pointer}
+  .shop .name{flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px}
+  .shop .qty{font-size:11px;color:var(--muted)}
+  .shop.done .name{text-decoration:line-through;color:var(--faint)}
+
+  /* 提示词 */
+  .prompt{border:1px solid var(--border);border-radius:var(--r-md);padding:var(--s4);margin-bottom:var(--s3);background:var(--gray50)}
+  .prompt h3{font-size:12px;font-weight:700;color:var(--ink)}
+  .prompt pre{font-family:inherit;font-size:11px;white-space:pre-wrap;word-break:break-word;
+    background:#fff;border:1px solid var(--border);border-radius:var(--r-sm);
+    padding:var(--s3);margin:var(--s3) 0;color:var(--ink-2);line-height:1.7}
+  .sync{font-family:ui-monospace,Consolas,monospace;font-size:11px;min-height:150px;line-height:1.5}
+
+  footer{text-align:center;font-size:11px;color:var(--faint);margin-top:var(--s8)}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--v700);color:#fff;
+    padding:10px 18px;border-radius:var(--r-full);font-size:12px;z-index:99;box-shadow:var(--shadow-lg)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">TF</div>
+      <div><h1>TOMOAI Fit</h1><div class="date" id="dateLine"></div></div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" onclick="go('p-sync')">同步数据</button>
+      <button class="btn" onclick="backupData()">备份</button>
+      <button class="btn danger" onclick="clearAll()">清空</button>
+    </div>
+  </div>
+
+  <section class="hero" aria-label="今日状态">
+    <div class="hero-in">
+      <div>
+        <div class="eyebrow" id="heroEyebrow">TODAY</div>
+        <h2 class="cheer" id="cheerTitle"></h2>
+        <p class="cheer-sub" id="cheerSub"></p>
+      </div>
+      <div class="hero-metric">
+        <div class="k" id="heroKey">今天</div>
+        <div class="v" id="heroVal">—</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="kpis" aria-label="关键指标">
+    <div class="kpi"><div class="k">当前体重</div><div class="v" id="statCurrent">—</div><div class="s" id="subCurrent"></div></div>
+    <div class="kpi"><div class="k">累计变化</div><div class="v" id="statChange">—</div><div class="s" id="subChange"></div></div>
+    <div class="kpi"><div class="k">连续打卡</div><div class="v" id="statStreak">0<small>天</small></div><div class="s" id="subStreak"></div></div>
+    <div class="kpi"><div class="k">目标进度</div><div class="v" id="statGoal">—</div><div class="s" id="subGoal"></div></div>
+  </div>
+
+  <nav class="tabbar" id="tabs" aria-label="工作台导航">
+    <button class="tab active" data-pane="p-home" type="button">总览</button>
+    <button class="tab" data-pane="p-record" type="button">每日记录</button>
+    <button class="tab" data-pane="p-week" type="button">本周食谱</button>
+    <button class="tab" data-pane="p-shopping" type="button">采购清单</button>
+    <button class="tab" data-pane="p-profile" type="button">档案</button>
+    <button class="tab" data-pane="p-sync" type="button">同步数据</button>
+  </nav>
+
+  <main>
+  <div class="pane active" id="p-home">
+    <div class="card">
+      <h2>我的目标</h2>
+      <div id="goalBox"></div>
+      <div class="form">
+        <div><label for="gStart">起始体重 (kg)</label><input type="number" step="0.1" id="gStart" placeholder="留空取第一条记录"></div>
+        <div><label for="gTarget">目标体重 (kg)</label><input type="number" step="0.1" id="gTarget" placeholder="选填"></div>
+        <div><label for="gDate">目标日期</label><input type="date" id="gDate"></div>
+        <div><label for="gNote">给自己的一句话</label><input id="gNote" placeholder="选填"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn primary" onclick="saveGoal()">保存目标</button>
+        <button class="btn quiet" onclick="clearGoal()">清除目标</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="checkin-head">
+        <h2>今日打卡</h2>
+        <div class="checkin-count" id="checkinInfo"></div>
+      </div>
+      <button class="btn primary" id="checkinBtn" onclick="toggleCheckin()">今天打卡</button>
+      <div class="dots" id="checkinGrid" aria-label="最近 21 天打卡"></div>
+    </div>
+
+    <div class="row">
+      <div class="card">
+        <h2>体重趋势</h2>
+        <svg class="chart" id="chartWeight" viewBox="0 0 500 210" preserveAspectRatio="none" role="img" aria-label="体重趋势图"></svg>
+        <div class="legend"><span><i style="background:#6838c6"></i>体重</span><span><i style="background:#c3adfb"></i>7 日均值</span></div>
+      </div>
+      <div class="card">
+        <h2>腰围趋势</h2>
+        <svg class="chart" id="chartWaist" viewBox="0 0 500 210" preserveAspectRatio="none" role="img" aria-label="腰围趋势图"></svg>
+        <div class="legend"><span><i style="background:#a17cf3"></i>腰围</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>AI 反馈</h2>
+      <div class="feedback" id="feedbackBox"></div>
+      <div id="reportList"></div>
+    </div>
+  </div>
+
+  <div class="pane" id="p-record">
+    <div class="card">
+      <h2>新增每日记录</h2>
+      <div class="form">
+        <div><label for="fDate">日期</label><input type="date" id="fDate"></div>
+        <div><label for="fWeight">体重 (kg)</label><input type="number" step="0.1" id="fWeight" placeholder="选填"></div>
+        <div><label for="fWaist">腰围 (cm)</label><input type="number" step="0.1" id="fWaist" placeholder="选填"></div>
+        <div><label for="fSleep">睡眠 (小时)</label><input type="number" step="0.5" id="fSleep" placeholder="选填"></div>
+        <div><label for="fWater">饮水 (ml)</label><input type="number" step="50" id="fWater" placeholder="选填"></div>
+        <div><label for="fActivity">活动 (分钟)</label><input type="number" id="fActivity" placeholder="选填"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn primary" onclick="addRecord()">保存记录</button>
+        <button class="btn" onclick="seedDemo()">填入演示数据</button>
+        <button class="btn" onclick="seedLongDemo()">载入长期示例</button>
+      </div>
+      <p class="fine">演示数据与长期示例均为完全虚构的成年用户样本，仅用于展示填写效果，不代表任何真实减重效果。</p>
+    </div>
+    <div class="card">
+      <h2>记录列表 <span id="recordCount" style="font-size:11px;color:var(--faint);font-weight:400"></span></h2>
+      <div id="recordTable" class="scroll"></div>
+    </div>
+  </div>
+
+  <div class="pane" id="p-week">
+    <div class="card">
+      <h2>本周食谱</h2>
+      <div class="week" id="weekGrid"></div>
+      <div class="form-actions">
+        <button class="btn primary" onclick="copyWeek()">复制本周食谱给 AI</button>
+        <button class="btn" onclick="copyPrompt('weekly')">让 AI 排一周</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pane" id="p-shopping">
+    <div class="card">
+      <h2>本周要买的东西</h2>
+      <div class="form">
+        <div><label for="sName">食材</label><input id="sName" placeholder="例如：西兰花"></div>
+        <div><label for="sQty">数量</label><input id="sQty" placeholder="例如：2 颗"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn primary" onclick="addShopping()">加入清单</button>
+        <button class="btn" onclick="copyShopping()">复制清单给 AI</button>
+      </div>
+    </div>
+    <div class="card"><div id="shoppingList"></div></div>
+  </div>
+
+  <div class="pane" id="p-profile">
+    <div class="card">
+      <h2>我的档案</h2>
+      <div class="form">
+        <div><label for="prStage">当前阶段</label><select id="prStage">
+          <option value="待评估">待评估</option>
+          <option value="认识自己的生活习惯">认识自己的生活习惯</option>
+          <option value="逐渐建立健康习惯">逐渐建立健康习惯</option>
+          <option value="身体变化与平台期">身体变化与平台期</option>
+          <option value="长期维持">长期维持</option>
+        </select></div>
+        <div><label for="prGoal">管理方向</label><select id="prGoal">
+          <option value="待评估">待评估</option>
+          <option value="一般生活习惯管理">一般生活习惯管理</option>
+          <option value="有健康需求的体重管理">有健康需求的体重管理</option>
+          <option value="身体成分与体能改善">身体成分与体能改善</option>
+          <option value="长期体重维持">长期体重维持</option>
+        </select></div>
+        <div><label for="prAllergy">过敏 / 忌口</label><input id="prAllergy" placeholder="选填"></div>
+        <div><label for="prLimit">健康限制</label><input id="prLimit" placeholder="选填"></div>
+        <div><label for="prTone">话术偏好</label><select id="prTone">
+          <option value="平稳为主">平稳为主</option>
+          <option value="先倾听再建议">先倾听再建议</option>
+          <option value="稳定理性，已授权直话档">稳定理性，已授权直话档</option>
+        </select></div>
+        <div><label for="prRemind">提醒偏好</label><input id="prRemind" placeholder="例如：只喝水提醒"></div>
+      </div>
+      <div class="form-actions"><button class="btn primary" onclick="saveProfile()">保存档案</button></div>
+      <p class="fine">不要填写身份证号、详细病历等非必要信息。</p>
+    </div>
+  </div>
+
+  <div class="pane" id="p-sync">
+    <div class="card">
+      <h2>把 AI 的内容同步进来</h2>
+      <textarea class="sync" id="syncInput" placeholder="粘贴 TOMOAI-FIT-SYNC 同步码"></textarea>
+      <div class="form-actions">
+        <button class="btn primary" onclick="applySync()">应用同步</button>
+        <button class="btn" onclick="document.getElementById('syncFile').click()">从本地文件同步</button>
+        <input type="file" id="syncFile" accept="application/json,.txt" style="display:none" onchange="syncFromFile(event)">
+      </div>
+    </div>
+    <div class="card">
+      <h2>把工作台数据交给 AI</h2>
+      <button class="btn primary" onclick="copySyncCode()">复制同步码给 AI</button>
+    </div>
+    <div class="card">
+      <h2>常用提示词</h2>
+      <div id="promptList"></div>
+    </div>
+  </div>
+  </main>
+
+  <footer>TOMOAI Fit · TOMOAI · 智井AI · 开源免费 · 不提供医疗诊断或减重效果承诺</footer>
+</div>
+
+<script>
+var KEY='tomoai-fit.data.v2';
+var OLD_KEY='tomoai-fit.data.v1';
+var LEGACY_KEY='tomofit.data.v1';
+var SYNC_PREFIX='TOMOAI-FIT-SYNC:v2';
+var DAYS=[['mon','周一'],['tue','周二'],['wed','周三'],['thu','周四'],['fri','周五'],['sat','周六'],['sun','周日']];
+var MEALS=[['breakfast','早餐'],['lunch','午餐'],['dinner','晚餐']];
+
+function blank(){
+  var w={};DAYS.forEach(function(d){w[d[0]]={breakfast:'',lunch:'',dinner:''}});
+  return{version:2,records:[],checkins:[],goal:{},week:w,shopping:[],reports:[],profile:{},feedback:''};
+}
+function load(){
+  try{
+    var d=JSON.parse(localStorage.getItem(KEY));
+    if(!d){
+      var old=JSON.parse(localStorage.getItem(OLD_KEY))||JSON.parse(localStorage.getItem(LEGACY_KEY));
+      if(old){d=blank();d.records=old.records||[];d.reports=old.reports||[];d.profile=old.profile||{};localStorage.setItem(KEY,JSON.stringify(d))}
+    }
+    if(!d)return blank();
+    var b=blank();
+    Object.keys(b).forEach(function(k){if(d[k]===undefined)d[k]=b[k]});
+    DAYS.forEach(function(day){if(!d.week[day[0]])d.week[day[0]]=b.week[day[0]]});
+    return d;
+  }catch(e){return blank()}
+}
+function save(d){localStorage.setItem(KEY,JSON.stringify(d));renderAll()}
+function today(){return new Date().toISOString().slice(0,10)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fmt(n){return n==null||n===''?'—':n}
+function jin(kg){return Math.abs(Number(kg)*2).toFixed(1)}
+function go(id){
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('active',t.dataset.pane===id)});
+  document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('active',p.id===id)});
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function toast(msg){
+  var t=document.querySelector('.toast');
+  if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}
+  t.textContent=msg;clearTimeout(t._timer);t._timer=setTimeout(function(){t.remove()},1900);
+}
+function copyText(text){
+  if(navigator.clipboard&&window.isSecureContext){
+    navigator.clipboard.writeText(text).then(function(){toast('已复制')},function(){fallbackCopy(text)});
+  }else{fallbackCopy(text)}
+}
+function fallbackCopy(text){
+  var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;left:-9999px;top:0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');toast('已复制')}catch(e){alert('复制失败，请手动选择文本')}
+  document.body.removeChild(ta);
+}
+
+function addRecord(){
+  var date=document.getElementById('fDate').value||today();
+  var r={date:date,weight:document.getElementById('fWeight').value||null,waist:document.getElementById('fWaist').value||null,
+    sleep:document.getElementById('fSleep').value||null,water:document.getElementById('fWater').value||null,
+    activity:document.getElementById('fActivity').value||null};
+  var d=load(),i=d.records.findIndex(function(x){return x.date===date});
+  if(i>=0)d.records[i]=Object.assign({},d.records[i],r);else d.records.push(r);
+  d.records.sort(function(a,b){return a.date<b.date?-1:1});
+  save(d);toast('记录已保存');
+  ['fWeight','fWaist','fSleep','fWater','fActivity'].forEach(function(id){document.getElementById(id).value=''});
+}
+function delRecord(date){var d=load();d.records=d.records.filter(function(x){return x.date!==date});save(d)}
+function toggleCheckin(){
+  var d=load(),t=today(),i=d.checkins.indexOf(t);
+  if(i>=0)d.checkins.splice(i,1);else d.checkins.push(t);
+  save(d);toast(i>=0?'已取消打卡':'打卡成功');
+}
+function saveGoal(){
+  var d=load();
+  d.goal={start:document.getElementById('gStart').value||'',target:document.getElementById('gTarget').value||'',
+    date:document.getElementById('gDate').value||'',note:document.getElementById('gNote').value||''};
+  save(d);toast('目标已保存');
+}
+function clearGoal(){var d=load();d.goal={};save(d);
+  ['gStart','gTarget','gDate','gNote'].forEach(function(id){document.getElementById(id).value=''});toast('已清除目标')}
+function addShopping(){
+  var n=document.getElementById('sName').value.trim();if(!n){alert('请填写食材名称');return}
+  var d=load();d.shopping.push({id:Date.now(),name:n,qty:document.getElementById('sQty').value.trim(),done:false});
+  save(d);document.getElementById('sName').value='';document.getElementById('sQty').value='';
+}
+function toggleShopping(id){var d=load();d.shopping.forEach(function(x){if(x.id===id)x.done=!x.done});save(d)}
+function delShopping(id){var d=load();d.shopping=d.shopping.filter(function(x){return x.id!==id});save(d)}
+function onWeekInput(day,meal,el){
+  var d=load();d.week[day]=d.week[day]||{};d.week[day][meal]=el.value;
+  localStorage.setItem(KEY,JSON.stringify(d));
+}
+function saveProfile(){var d=load();d.profile=readProfile();save(d);toast('档案已保存')}
+function readProfile(){var p={};profileFields().forEach(function(f){p[f[1]]=document.getElementById(f[0]).value});return p}
+function profileFields(){return[['prStage','stage'],['prGoal','goal'],['prAllergy','allergy'],['prLimit','limit'],['prTone','tone'],['prRemind','remind']]}
+function fillProfile(){
+  var p=load().profile||{};
+  profileFields().forEach(function(f){var el=document.getElementById(f[0]);if(p[f[1]])el.value=p[f[1]]});
+  var g=load().goal||{};
+  [['gStart','start'],['gTarget','target'],['gDate','date'],['gNote','note']].forEach(function(f){document.getElementById(f[0]).value=g[f[1]]||''});
+}
+
+function seedDemo(){
+  var base=[[70,74],[69.6,73.6],[69.4,73.5],[69.1,73.2],[69.3,73.1],[68.8,72.8],[68.6,72.6],[68.7,72.5],[68.2,72.2],[68.0,72.0],[68.1,71.8],[67.8,71.5]];
+  var d=load(),start=new Date();start.setDate(start.getDate()-11);
+  base.forEach(function(x,i){var dt=new Date(start);dt.setDate(start.getDate()+i);var ds=dt.toISOString().slice(0,10);
+    var rec={date:ds,weight:x[0],waist:x[1],sleep:(7+(i%3)*0.4).toFixed(1),water:1500+i*30,activity:20+(i%4)*10};
+    var j=d.records.findIndex(function(r){return r.date===ds});if(j>=0)d.records[j]=rec;else d.records.push(rec)});
+  d.records.sort(function(a,b){return a.date<b.date?-1:1});
+  d.reports=[{period:'演示数据 · 第1周',trend:'体重缓慢下降，腰围持续改善',feel:'执行难度中等，整体可接受',next:'保持现有节奏，增加一次散步'}];
+  d.feedback='近期体重下降速度放缓，腰围仍有变化。保持规律饮食与适量活动，继续观察长期趋势，不用急着加码。';
+  save(d);alert('已填入虚构演示数据。这些数字不代表任何真实减重效果。');
+}
+
+// 长期示例：58→57kg，2025-02 起减至今，填满各区域（纯虚构，仅展示填写效果）
+function seedLongDemo(){
+  var d=blank();
+  // 每周记录：2025-02 峰值 58kg → 现在 57kg，含腰围/睡眠/饮水/活动
+  var start=new Date(2025,1,3);
+  var weeks=[];
+  var baseW=58.0,baseWaist=86.0;
+  var now=new Date();
+  var cur=start;
+  var wi=0;
+  while(cur<=now){
+    var ds=cur.toISOString().slice(0,10);
+    // 体重缓慢下降：前段掉得快，后段趋于平稳；腰围持续改善
+    var w=baseW - Math.min(1.0, wi*0.11);           // 从 58 缓降到约 57
+    var wa=baseWaist - Math.min(2.0, wi*0.15);        // 腰围 86 → 约 84
+    var rec={date:ds,weight:+w.toFixed(1),waist:+wa.toFixed(1),
+      sleep:(6.8+(wi%5)*0.2).toFixed(1),water:1500+(wi%4)*100,activity:25+(wi%4)*15};
+    d.records.push(rec);weeks.push({date:ds,w:w,wa:wa});
+    cur.setDate(cur.getDate()+7);wi++;
+  }
+  // 峰值在 2025-02，把首条固定为 58/86
+  if(weeks[0]){weeks[0].w=58.0;weeks[0].wa=86.0;
+    d.records[0].weight=58.0;d.records[0].waist=86.0;}
+  // 当前体重锁定 57
+  var last=d.records[d.records.length-1];
+  last.weight=57.0;last.waist=84.0;last.sleep='7.0';last.water=1600;last.activity=40;
+  // 打卡：最近 21 天里打满 18 天（留几个空），今天是第 18 天起连续
+  var todayStr=new Date().toISOString().slice(0,10);
+  var td=new Date();
+  for(var k=0;k<21;k++){var cd=new Date();cd.setDate(td.getDate()-(20-k));
+    var cds=cd.toISOString().slice(0,10);
+    if(k%4!==3)d.checkins.push(cds);} // 约 15~18 天
+  if(d.checkins.indexOf(todayStr)<0)d.checkins.push(todayStr);
+  d.checkins.sort(function(a,b){return a<b?-1:1});
+  // 目标：58 → 56.5，日期留空（长期目标不设死日期），附一句话
+  d.goal={start:'58',target:'56.5',date:'',note:'慢慢来，比快重要'};
+  // 本周食谱：七天三餐填真实家常菜
+  d.week={
+    mon:{breakfast:'两个水煮蛋 + 无糖豆浆 + 半根玉米',lunch:'清炒西兰花 + 卤鸡腿(去皮) + 杂粮饭半碗',dinner:'番茄豆腐汤 + 凉拌黄瓜 + 米饭小半碗'},
+    tue:{breakfast:'燕麦粥 + 水煮蛋 + 蓝莓几颗',lunch:'清蒸鱼 + 炒菠菜 + 糙米饭',dinner:'白灼虾 + 蒜蓉生菜 + 红薯一小个'},
+    wed:{breakfast:'鸡蛋饼 + 无糖豆浆 + 圣女果',lunch:'青椒炒牛肉 + 凉拌木耳 + 杂粮饭',dinner:'蒸紫薯 + 番茄蛋汤 + 清炒口蘑'},
+    thu:{breakfast:'两个鸡蛋 + 玉米 + 无糖酸奶',lunch:'虾仁炒西兰花 + 米饭 + 海带汤',dinner:'清蒸鸡腿 + 炒娃娃菜 + 半碗饭'},
+    fri:{breakfast:'燕麦 + 水煮蛋 + 几颗草莓',lunch:'番茄牛腩(少油) + 炒青菜 + 糙米',dinner:'豆腐鱼汤 + 凉拌三丝 + 小半碗饭'},
+    sat:{breakfast:'鸡蛋 + 无糖豆浆 + 半个贝贝南瓜',lunch:'三文鱼 + 沙拉 + 杂粮饭',dinner:'鸡腿肉炖萝卜 + 炒油麦菜 + 半碗饭'},
+    sun:{breakfast:'鸡蛋饼 + 无糖豆浆 + 苹果半个',lunch:'虾 + 清炒时蔬 + 米饭',dinner:'清蒸鱼 + 凉拌豆腐 + 杂粮饭小半碗'}
+  };
+  // 采购清单：按本周食谱汇总，部分已买
+  d.shopping=[
+    {id:1,name:'西兰花',qty:'2 颗',done:true},
+    {id:2,name:'菠菜 / 娃娃菜',qty:'各 1 把',done:true},
+    {id:3,name:'去皮鸡腿',qty:'6 只',done:true},
+    {id:4,name:'鸡蛋',qty:'15 个',done:false},
+    {id:5,name:'牛肉',qty:'200g',done:false},
+    {id:6,name:'虾 / 三文鱼',qty:'各 150g',done:false},
+    {id:7,name:'豆腐',qty:'2 盒',done:false},
+    {id:8,name:'杂粮米 / 糙米',qty:'各 1 袋',done:false},
+    {id:9,name:'玉米 / 红薯 / 贝贝南瓜',qty:'各 2',done:false},
+    {id:10,name:'蓝莓 / 圣女果 / 苹果',qty:'适量',done:false}
+  ];
+  // 档案
+  d.profile={stage:'身体变化与平台期',goal:'长期体重维持',allergy:'无',limit:'无慢性病',tone:'稳定理性，已授权直话档',remind:'每天提醒喝水 + 每周复盘一次'};
+  // 周期报告（最新在前展示）
+  d.reports=[
+    {period:'第 10~12 周（2025-05）',trend:'体重放缓，腰围仍下降 0.5cm',feel:'执行轻松，聚餐后不再焦虑',next:'保持节奏，加一次力量训练'},
+    {period:'第 7~9 周（2025-04）',trend:'体重小波动，整体向下',feel:'平台期，一度想放弃',next:'改看 7 日均值，不看单日'},
+    {period:'第 1~6 周（2025-03）',trend:'快速下降约 0.6kg',feel:'刚开始有点不适应',next:'建立规律三餐和饮水习惯'}
+  ];
+  d.feedback='已经减下 1 斤，现在 57kg。速度不快但很稳，腰围还在改善。不用加码，按现在的节奏走，目标 56.5kg 会很自然地到。';
+  localStorage.setItem(KEY,JSON.stringify(d));
+  fillProfile();renderAll();
+  alert('已载入长期示例（纯虚构）：58→57kg、2025-02 起，各区域填满。仅用于展示效果。');
+}
+
+var PROMPTS={
+  intake:{title:'首次建档',desc:'先判断要不要减，不急着给食谱',
+    text:'我想建档。请按 TOMOAI Fit 的流程，先帮我判断我现在需不需要做体重管理。再问和方案有关的健康情况、过敏和作息。我不需要一次说全，你一次问几项就好。'},
+  photo:{title:'拍一餐给我看',desc:'教练式检查，不编精确热量',
+    text:'这是我一餐的照片。请先说出你看到的食物和大概份量，让我确认；区分你识别到的和你推测的，再对照我的目标给下一餐的调整建议。不确定的地方直接问我，不要编精确热量。'},
+  weekly:{title:'排一周食谱和采购清单',desc:'一周吃什么、买多少，一次给全',
+    text:'帮我排下周一周的食谱：周一到周日，每天早中晚吃什么。再按这份食谱给我一份采购清单，写清楚每样大概买多少。按我的预算、厨艺和外卖情况来，不要套用别人的热量数字。'},
+  review:{title:'每周复盘',desc:'看趋势和习惯，不看单日数字',
+    text:'帮我复盘这周。看长期趋势，不看单日数字；缺失的数据不要补零。也看看我执行得怎么样，下周只调一件小事。'},
+  plateau:{title:'平台期分析',desc:'不盲目加码，先查真实原因',
+    text:'我体重一段时间没变化了。先不要让我少吃或者多练，帮我一起看看围度、睡眠、压力、测量条件和执行感受，判断这是有效进展还是需要调整。'},
+  talk:{title:'想聊聊',desc:'先倾听，再决定要不要给建议',
+    text:'我想聊聊。先听我说，不要急着给建议。如果你觉得需要，先问我是想被倾听、想弄明白原因，还是想要具体方案。'},
+  maintain:{title:'维持与毕业',desc:'习惯稳定后主动减少依赖',
+    text:'我觉得习惯已经比较稳定了。帮我判断一下能不能进入轻量模式，减少记录和提醒。我想慢慢自己管理，不用一直依赖你。'},
+  sync:{title:'同步到工作台',desc:'让 AI 把更新写回桌面工作台',
+    text:'把我这次的更新同步到工作台，请按 TOMOAI Fit 的同步协议给出同步码。我会复制粘贴到工作台的「同步数据」页。'}
+};
+function renderPrompts(){
+  var el=document.getElementById('promptList');
+  el.innerHTML=Object.keys(PROMPTS).map(function(k){var p=PROMPTS[k];
+    return '<div class="prompt"><h3>'+esc(p.title)+'</h3><pre>'+esc(p.text)+'</pre><button class="btn sm" onclick="copyPrompt(\''+k+'\')">复制</button></div>';
+  }).join('');
+}
+function copyPrompt(k){copyText(PROMPTS[k].text)}
+
+function buildSync(){
+  var d=load();
+  return SYNC_PREFIX+'\n'+JSON.stringify({version:2,generatedAt:new Date().toISOString(),
+    records:d.records,checkins:d.checkins,goal:d.goal,week:d.week,shopping:d.shopping,
+    reports:d.reports,profile:d.profile,feedback:d.feedback},null,2);
+}
+function copySyncCode(){copyText(buildSync())}
+function parseSync(text){
+  var t=String(text||'').trim(),body=t,i=t.indexOf('\n');
+  if(t.indexOf(SYNC_PREFIX)===0&&i>0)body=t.slice(i+1);
+  var d=JSON.parse(body);
+  if(!d||typeof d!=='object'||!Array.isArray(d.records))throw new Error('没有找到 records 字段，可能不是同步码');
+  return d;
+}
+function mergeSync(src){
+  var d=load();
+  src.records.forEach(function(r){
+    if(!r.date)return;
+    var i=d.records.findIndex(function(x){return x.date===r.date});
+    if(i>=0)d.records[i]=Object.assign({},d.records[i],r);else d.records.push(r);
+  });
+  d.records.sort(function(a,b){return a.date<b.date?-1:1});
+  if(Array.isArray(src.checkins))src.checkins.forEach(function(x){if(d.checkins.indexOf(x)<0)d.checkins.push(x)});
+  if(src.goal)d.goal=Object.assign({},d.goal,src.goal);
+  if(src.profile)d.profile=Object.assign({},d.profile,src.profile);
+  if(typeof src.feedback==='string')d.feedback=src.feedback;
+  if(src.week)DAYS.forEach(function(day){if(src.week[day[0]])d.week[day[0]]=Object.assign({},d.week[day[0]],src.week[day[0]])});
+  if(Array.isArray(src.shopping))src.shopping.forEach(function(x){
+    if(!x.name)return;var i=d.shopping.findIndex(function(y){return y.name===x.name});
+    if(i>=0)d.shopping[i]=Object.assign({},d.shopping[i],x);else d.shopping.push(Object.assign({id:Date.now()+Math.random()},x));
+  });
+  if(Array.isArray(src.reports))src.reports.forEach(function(r){
+    if(!r.period)return;var i=d.reports.findIndex(function(y){return y.period===r.period});
+    if(i>=0)d.reports[i]=Object.assign({},d.reports[i],r);else d.reports.push(r);
+  });
+  return d;
+}
+function applySync(){
+  try{
+    var src=parseSync(document.getElementById('syncInput').value);
+    save(mergeSync(src));fillProfile();
+    document.getElementById('syncInput').value='';
+    toast('同步完成');go('p-home');
+  }catch(e){alert('同步失败：'+e.message)}
+}
+function syncFromFile(e){
+  var f=e.target.files[0];if(!f)return;var rd=new FileReader();
+  rd.onload=function(){document.getElementById('syncInput').value=String(rd.result);applySync()};
+  rd.readAsText(f);e.target.value='';
+}
+function backupData(){
+  var blob=new Blob([buildSync()],{type:'text/plain;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='tomoai-fit-backup-'+today()+'.txt';a.click();URL.revokeObjectURL(a.href);
+}
+function clearAll(){
+  if(!confirm('确定清空工作台里的全部数据吗？此操作不可撤销。'))return;
+  if(!confirm('再次确认：记录、打卡、目标、周食谱、清单和反馈都会被删除。'))return;
+  localStorage.removeItem(KEY);localStorage.removeItem(OLD_KEY);localStorage.removeItem(LEGACY_KEY);
+  fillProfile();renderAll();toast('已清空');
+}
+
+function copyWeek(){
+  var d=load(),lines=[];
+  DAYS.forEach(function(day){var w=d.week[day[0]]||{},parts=[];
+    MEALS.forEach(function(m){if(w[m[0]])parts.push(m[1]+'：'+w[m[0]])});
+    if(parts.length)lines.push(day[1]+'\n  '+parts.join('\n  '));
+  });
+  copyText(lines.length?'【本周食谱】\n'+lines.join('\n'):'本周食谱还是空的。');
+}
+function copyShopping(){
+  var d=load(),lines=d.shopping.map(function(x){return (x.done?'[已买] ':'')+x.name+(x.qty?' '+x.qty:'')});
+  copyText(lines.length?'【本周采购清单】\n'+lines.join('\n'):'采购清单还是空的。');
+}
+
+function streak(){
+  var d=load(),set={};d.checkins.forEach(function(x){set[x]=1});
+  var n=0,dt=new Date();
+  if(!set[dt.toISOString().slice(0,10)])dt.setDate(dt.getDate()-1);
+  while(set[dt.toISOString().slice(0,10)]){n++;dt.setDate(dt.getDate()-1)}
+  return n;
+}
+function cheers(hour,lost,st,pct,d){
+  var greet=hour<6?'这个点还没睡，别熬太狠':hour<11?'早上好':hour<14?'中午好':hour<18?'下午好':'晚上好';
+  if(pct>=100)return[greet+'，目标已经达成。','接下来更值得做的，是把它稳稳地保持住。'];
+  if(lost>0&&st>=7)return[greet+'，已经连续记录 '+st+' 天了。','方向是对的，按现在的节奏走就很好。'];
+  if(lost>0&&pct>=50)return[greet+'，已经走过一半了。','再接再厉，但别急，慢慢来比较快。'];
+  if(lost>0)return[greet+'，已经减下 '+jin(lost)+' 斤。','变化正在发生，继续按自己的节奏走。'];
+  if(st>=3)return[greet+'，连续打卡 '+st+' 天。','先把这件事稳住，其他的会慢慢跟上。'];
+  if(d.records.length)return[greet+'，最近的记录挺稳。','不用追求完美，记下真实情况就够了。'];
+  return[greet+'，从记一次开始就好。','不用想太多，先记下今天，剩下的慢慢来。'];
+}
+function drawChart(id,values,color){
+  var el=document.getElementById(id),W=500,H=210,pad=30;
+  el.innerHTML='';
+  if(values.length<2){el.innerHTML='<text x="250" y="108" text-anchor="middle" fill="#8b849f" font-size="13">记录两次以后就能看到趋势</text>';return}
+  var nums=values.filter(function(v){return v!=null});if(!nums.length)return;
+  var min=Math.min.apply(null,nums),max=Math.max.apply(null,nums);
+  if(max===min){max=min+1;min=min-1}
+  var range=max-min,stepX=(W-pad*2)/(values.length-1);
+  var y=function(v){return pad+(1-(v-min)/range)*(H-pad*2)};
+  var grid='';for(var g=0;g<=3;g++){var gy=pad+g*(H-pad*2)/3;
+    grid+='<line x1="'+pad+'" y1="'+gy+'" x2="'+(W-pad)+'" y2="'+gy+'" stroke="#eee9f6" stroke-width="1"/>'}
+  el.innerHTML+=grid;
+  var pts=[],i;
+  for(i=0;i<values.length;i++){if(values[i]==null)continue;pts.push([pad+i*stepX,y(values[i])])}
+  if(pts.length>1){
+    var area='M'+pts[0][0].toFixed(1)+' '+(H-pad)+' '+pts.map(function(p){return 'L'+p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' ')+' L'+pts[pts.length-1][0].toFixed(1)+' '+(H-pad)+' Z';
+    el.innerHTML+='<path d="'+area+'" fill="'+color+'" opacity="0.07"/>';
+    var path=pts.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' ');
+    el.innerHTML+='<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  }
+  for(i=0;i<pts.length;i++)el.innerHTML+='<circle cx="'+pts[i][0].toFixed(1)+'" cy="'+pts[i][1].toFixed(1)+'" r="3.5" fill="#fff" stroke="'+color+'" stroke-width="2"/>';
+  var ma=[];for(i=0;i<values.length;i++){
+    var s=Math.max(0,i-6),win=values.slice(s,i+1).filter(function(v){return v!=null});
+    ma.push(win.length?win.reduce(function(a,b){return a+b},0)/win.length:null)}
+  var map='',started=false;
+  for(i=0;i<ma.length;i++){if(ma[i]==null)continue;map+=(started?' L':'M')+(pad+i*stepX).toFixed(1)+' '+y(ma[i]).toFixed(1);started=true}
+  el.innerHTML+='<path d="'+map+'" fill="none" stroke="#c3adfb" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>';
+  el.innerHTML+='<text x="'+pad+'" y="14" fill="#8b849f" font-size="11">'+max.toFixed(1)+'</text>';
+  el.innerHTML+='<text x="'+pad+'" y="'+(H-6)+'" fill="#8b849f" font-size="11">'+min.toFixed(1)+'</text>';
+}
+function renderAll(){
+  var d=load(),R=d.records;
+  var ws=R.filter(function(r){return r.weight!=null&&r.weight!==''});
+  var first=ws[0],last=ws[ws.length-1];
+  document.getElementById('statCurrent').innerHTML=last?Number(last.weight).toFixed(1)+'<small>kg</small>':'—';
+  document.getElementById('subCurrent').textContent=last?last.date+' 记录':'尚无体重记录';
+  var lost=0;
+  if(ws.length>=2){
+    lost=(Number(last.weight)-Number(first.weight));
+    document.getElementById('statChange').innerHTML=lost.toFixed(1)+'<small>kg</small>';
+    document.getElementById('subChange').textContent=first.date+' → '+last.date;
+  }else{document.getElementById('statChange').textContent='—';document.getElementById('subChange').textContent='记录两次以上才显示'}
+  var st=streak();
+  document.getElementById('statStreak').innerHTML=st+'<small>天</small>';
+  document.getElementById('subStreak').textContent=d.checkins.indexOf(today())>=0?'今天已打卡':'今天还没打卡';
+
+  var g=d.goal||{},start=Number(g.start||(first&&first.weight)),target=Number(g.target),cur=Number(last&&last.weight);
+  if(isNaN(cur)||!last)cur=start||0;
+  var pct=0,goalText='—',goalSub='还没设目标';
+  if(g.target&&start&&!isNaN(target)&&!isNaN(start)&&start!==target){
+    pct=Math.max(0,Math.min(100,Math.round((start-cur)/(start-target)*100)));
+    goalText=pct+'<small>%</small>';
+    goalSub='已减 '+jin(Math.max(0,start-cur))+' 斤 / 共 '+jin(Math.abs(start-target))+' 斤';
+  }else if(g.target){goalSub='补一条体重记录就能看进度'}
+  document.getElementById('statGoal').innerHTML=goalText;
+  document.getElementById('subGoal').textContent=goalSub;
+
+  var lostKg=(!isNaN(start)&&!isNaN(cur))?Math.max(0,start-cur):0;
+  var cheer=cheers(new Date().getHours(),lostKg,st,pct,d);
+  document.getElementById('cheerTitle').textContent=cheer[0];
+  document.getElementById('cheerSub').textContent=cheer[1];
+  document.getElementById('heroEyebrow').textContent=g.note||'TODAY';
+  var hk='今天',hv=String(new Date().getDate())+'<small>号</small>';
+  if(d.checkins.indexOf(today())>=0){hk='今日状态';hv='已打卡'}
+  if(pct>=100){hk='目标进度';hv='100<small>%</small>'}
+  else if(pct>0){hk='已减';hv=jin(Math.max(0,start-cur))+'<small>斤</small>'}
+  else if(st>=1){hk='连续';hv=st+'<small>天</small>'}
+  document.getElementById('heroKey').textContent=hk;
+  document.getElementById('heroVal').innerHTML=hv;
+
+  var gb=document.getElementById('goalBox');
+  if(g.target&&start&&!isNaN(target)&&!isNaN(start)&&start!==target){
+    var realPct=pct;
+    var word=realPct>=100?'目标达成，接下来更适合转维持，不用再往下减。':
+      realPct>=50?'已经过半了，再接再厉。':realPct>0?'已经开始了，按自己的节奏走。':'先按计划走，变化会慢慢出现。';
+    var left='';
+    if(g.date){var days=Math.ceil((new Date(g.date)-new Date(today()))/86400000);
+      left=days>0?'还有 '+days+' 天':days===0?'就是今天':'日期已过，可以重新定一个';}
+    gb.innerHTML='<div class="goal-figure"><b>'+jin(Math.max(0,start-cur))+'</b><span>斤 / 共 '+jin(Math.abs(start-target))+' 斤'+(left?' · '+left:'')+'</span></div>'+
+      '<div class="bar"><i style="width:'+realPct+'%"></i></div><div class="goal-word">'+esc(word)+'</div>';
+  }else{
+    gb.innerHTML='<div class="empty">还没设目标</div>';
+  }
+
+  var btn=document.getElementById('checkinBtn'),checked=d.checkins.indexOf(today())>=0;
+  btn.textContent=checked?'今天已打卡 · 点这里取消':'今天打卡';
+  document.getElementById('checkinInfo').innerHTML='累计 <b>'+d.checkins.length+'</b> 天 · 连续 <b>'+st+'</b> 天';
+  var set={};d.checkins.forEach(function(x){set[x]=1});
+  var cells='',dt=new Date();dt.setDate(dt.getDate()-20);
+  for(var i=0;i<21;i++){var ds=dt.toISOString().slice(0,10);
+    cells+='<i class="'+(set[ds]?'on ':'')+(ds===today()?'today':'')+'" title="'+ds+'"></i>';dt.setDate(dt.getDate()+1)}
+  document.getElementById('checkinGrid').innerHTML=cells;
+
+  drawChart('chartWeight',R.map(function(r){return r.weight==null||r.weight===''?null:Number(r.weight)}),'#6838c6');
+  drawChart('chartWaist',R.map(function(r){return r.waist==null||r.waist===''?null:Number(r.waist)}),'#a17cf3');
+
+  document.getElementById('feedbackBox').textContent=d.feedback||'还没有反馈。让 AI 帮你看看这周，再把同步码粘到「同步数据」页。';
+  var rl=document.getElementById('reportList');
+  rl.innerHTML=d.reports.length?d.reports.slice().reverse().map(function(r){
+    return '<div class="report"><div class="date">'+esc(r.period)+'</div><div>趋势：'+esc(r.trend)+'</div><div>感受：'+esc(r.feel)+'</div><div>下周：'+esc(r.next)+'</div></div>';
+  }).join(''):'';
+
+  var rt=document.getElementById('recordTable');
+  document.getElementById('recordCount').textContent='· '+R.length+' 条';
+  rt.innerHTML=R.length?'<table><thead><tr><th>日期</th><th>体重</th><th>腰围</th><th>睡眠</th><th>饮水</th><th>活动</th><th></th></tr></thead><tbody>'+
+    R.slice().reverse().map(function(r){return '<tr><td>'+esc(r.date)+'</td><td class="num">'+fmt(r.weight)+'</td><td class="num">'+fmt(r.waist)+'</td><td class="num">'+fmt(r.sleep)+'</td><td class="num">'+fmt(r.water)+'</td><td class="num">'+fmt(r.activity)+'</td><td><button class="btn sm quiet" onclick="delRecord(\''+esc(r.date)+'\')">删除</button></td></tr>'}).join('')+'</tbody></table>'
+    :'<div class="empty">还没有记录</div>';
+
+  var wd=new Date().getDay(),idx=(wd+6)%7;
+  var wg=document.getElementById('weekGrid');
+  wg.innerHTML=DAYS.map(function(day,di){var w=d.week[day[0]]||{};
+    return '<div class="day'+(di===idx?' today':'')+'"><h3>'+day[1]+(di===idx?'<em>今天</em>':'')+'</h3>'+MEALS.map(function(m){
+      return '<textarea placeholder="'+m[1]+'" onchange="onWeekInput(\''+day[0]+'\',\''+m[0]+'\',this)">'+esc(w[m[0]])+'</textarea>';
+    }).join('')+'</div>'}).join('');
+
+  var sl=document.getElementById('shoppingList');
+  sl.innerHTML=d.shopping.length?d.shopping.map(function(x){
+    return '<div class="shop'+(x.done?' done':'')+'"><input type="checkbox" '+(x.done?'checked':'')+' onchange="toggleShopping('+x.id+')" aria-label="已买 '+esc(x.name)+'">'+
+      '<span class="name">'+esc(x.name)+'</span><span class="qty">'+esc(x.qty)+'</span><button class="btn sm quiet" onclick="delShopping('+x.id+')">删除</button></div>';
+  }).join(''):'<div class="empty">清单还是空的</div>';
+}
+document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){go(t.dataset.pane)})});
+(function(){
+  var n=new Date(),w=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+  document.getElementById('dateLine').textContent=(n.getMonth()+1)+'月'+n.getDate()+'日 · '+w[n.getDay()];
+})();
+document.getElementById('fDate').value=today();
+// 支持 ?demo=longterm 直接打开就是填满的长期示例（纯虚构，展示用）
+renderPrompts();
+if(new URLSearchParams(location.search).get('demo')==='longterm'){seedLongDemo();}
+else{fillProfile();renderAll();}
+</script>
+</body>
+</html>
