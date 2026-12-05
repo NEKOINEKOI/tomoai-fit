@@ -1,0 +1,30 @@
+# 用户个人数据与隐私 —— 绝不允许提交
+profile.md
+user-profile*.json
+*-profile.json
+data/
+logs/
+*.local
+.env
+.env.*
+
+# 真实健康数据与导出文件
+tomo-fit-export-*.json
+*weight*.csv
+*health*.csv
+
+# 密钥
+*.key
+*.pem
+credentials*
+
+# 编辑器与系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 运行时缓存
+node_modules/
+__pycache__/
+*.log
