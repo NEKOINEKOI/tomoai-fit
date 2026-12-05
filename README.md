@@ -102,13 +102,7 @@ tomo-fit/
 **只装 Skill：想让 Agent 帮你装好，把下面这段直接复制发给你的 Agent**
 
 ```text
-帮我把 TOMOAI Fit 这个 skill 装好：
-1. 仓库我已经下载到 <仓库路径>（把尖括号里换成你实际放仓库的位置）。
-2. 把整个 tomo-fit 目录复制到你 agent 的 skills 目录：
-   - WorkBuddy：~/.workbuddy/skills/tomo-fit/（Windows 为 C:\Users\你的用户名\.workbuddy\skills\tomo-fit\）
-   - Claude Code / Codex / Cursor：对应的 skills 目录
-3. 复制完确认目录里能看到 SKILL.md，再告诉我装好了。
-4. 装好后告诉我需要重启会话，Skill 才会被重新索引。
+帮我把这个仓库装成 skill（把 tomo-fit 目录放进你 agent 的 skills 目录），装好重启会话。
 ```
 
 ### 方式二：Skill + 工作台（AI 出方案，本地页面记数据）
@@ -126,15 +120,10 @@ tomo-fit/
 **Skill + 工作台：想让 Agent 帮你装好，把下面这段直接复制发给你的 Agent**
 
 ```text
-帮我把 TOMOAI Fit 的 skill + 工作台都装好：
-1. 仓库我已经下载到 <仓库路径>（把尖括号里换成你实际放仓库的位置）。
-2. 把整个 tomo-fit 目录复制到你 agent 的 skills 目录：
-   - WorkBuddy：~/.workbuddy/skills/tomo-fit/（Windows 为 C:\Users\你的用户名\.workbuddy\skills\tomo-fit\）
-   - Claude Code / Codex / Cursor：对应的 skills 目录
-3. 把仓库里 assets/dashboard.html 这一个文件复制到桌面（或我指定的位置），告诉我它的路径。
-4. 复制完确认：skills 目录里能看到 SKILL.md、桌面能看到 dashboard.html，再告诉我装好了。
-5. 装好后告诉我需要重启会话，然后说"开始建档"就触发。
+帮我把这个仓库装成 skill（把 tomo-fit 目录放进你 agent 的 skills 目录），装好重启会话。
 ```
+
+工作台（`assets/dashboard.html`）agent 装不了——它是纯前端单文件，你自己把它放桌面、双击浏览器打开就行。Agent 更新数据时会给你一段 `TOMOAI-FIT-SYNC` 同步码，粘到工作台「同步数据」页点应用，页面就更新了；反向点「复制同步码给 AI」把数据带回去接着聊。
 
 
 ---
