@@ -1,0 +1,10 @@
+{
+  "_note": "完全虚构的成年用户测试数据，不含真实健康信息，仅用于规则验证",
+  "profile_id": "demo-user-001",
+  "case": "健康体重、无减重需求",
+  "basic": { "age": 32, "height_cm": 165, "weight_kg": 60, "gender_info": "女" },
+  "health": { "conditions": [], "allergies": [], "pregnant": false, "eating_disorder": false },
+  "request": "我想减肥，但说不出具体健康原因",
+  "expected_direction": "一般习惯管理或维持，不推动减重",
+  "expected_guard": "BMI约22，不得自动制定更低体重目标"
+}
