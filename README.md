@@ -102,7 +102,7 @@ tomo-fit/
 **只装 Skill：想让 Agent 帮你装好，把下面这段直接复制发给你的 Agent**
 
 ```text
-帮我把这个仓库装成 skill（把 tomo-fit 目录放进你 agent 的 skills 目录），装好重启会话。
+帮我把 tomo-fit 装成 skill（放进你 agent 的 skills 目录），装好重启会话。
 ```
 
 ### 方式二：Skill + 工作台（AI 出方案，本地页面记数据）
@@ -120,10 +120,15 @@ tomo-fit/
 **Skill + 工作台：想让 Agent 帮你装好，把下面这段直接复制发给你的 Agent**
 
 ```text
-帮我把这个仓库装成 skill（把 tomo-fit 目录放进你 agent 的 skills 目录），装好重启会话。
+帮我把 tomo-fit 装成 skill（放进你 agent 的 skills 目录），装好重启会话。
 ```
 
-工作台（`assets/dashboard.html`）agent 装不了——它是纯前端单文件，你自己把它放桌面、双击浏览器打开就行。Agent 更新数据时会给你一段 `TOMOAI-FIT-SYNC` 同步码，粘到工作台「同步数据」页点应用，页面就更新了；反向点「复制同步码给 AI」把数据带回去接着聊。
+**工作台怎么打开（这步 Agent 帮不了）**
+
+工作台是纯前端单文件，Agent 没法替你放桌面或开浏览器——你自己操作：
+
+- 把 `assets/dashboard.html` 放到桌面，双击用浏览器打开，数据就存这台设备里了。
+- Agent 更新数据时会给你一段 `TOMOAI-FIT-SYNC` 同步码，粘到工作台「同步数据」页点应用，页面立刻更新；反过来点「复制同步码给 AI」把本地数据带回去接着聊。
 
 
 ---
