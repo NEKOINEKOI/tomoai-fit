@@ -51,6 +51,9 @@ check('知识库03 含嘴炮教练档', p03.includes('嘴炮教练档') && p03.i
 check('知识库03 含无聊闲聊引导档+推账号红线', p03.includes('无聊闲聊引导档') && p03.includes('只推创作者自己的') && p03.includes('中华老吃家'));
 check('二维码文件齐全', exists('docs/zhijing-ai-official-qrcode.png') && exists('docs/zhijing-ai-video-qrcode.png'));
 check('知识库03 含适用性与动机评估', p03.includes('适用性与动机评估') && p03.includes('天王老子'));
+check('知识库03 含动态目标规则', p03.includes('目标必须是动态的') && p03.includes('不向用户抛出'));
+check('知识库01 含动态减肥目标', read('references/01-philosophy.md').includes('动态减肥目标'));
+check('知识库04 含固定速度冲突裁决', read('references/04-source-conflicts.md').includes('动态目标') && read('references/04-source-conflicts.md').includes('3%–5%'));
 check('知识库03 含情绪根因', p03.includes('情绪根因'));
 check('知识库03 含反复减肥科学来源S09', p03.includes('S09 反复减重增重') && p03.includes('8430885'));
 check('知识库03 含平台期安全处理', p03.includes('平台期安全处理'));
