@@ -1,5 +1,9 @@
 # TOMOAI Fit
 
+<!-- TOMOAI:LANG:BEGIN -->
+**中文** · [English](README.en.md)
+<!-- TOMOAI:LANG:END -->
+
 一个免费开源的 AI 体重管理搭子。品牌 TOMOAI，创作者 智井AI。
 
 它不是食谱生成器，是一个会看人、会记账、会陪聊、知道什么时候该劝你停下来的长期健康教练。
@@ -215,31 +219,24 @@ CC BY-NC 4.0。详见 `LICENSE`。
 
 宿主 AI 平台可能产生独立费用，本 Skill 本身不收费、不设付费功能、不要求后端服务器或外部付费 API。
 
+<!-- TOMOAI:FOOTER:BEGIN -->
 ---
 
-## 关于
+## 关于作者与许可
 
-我是智井，做 AI 自媒体的博主，写公众号「智井AI」，专注 AI 工具测评和实战方法论。
+我是智井（TOMOAI），AI 自媒体博主，运营微信公众号「智井AI」与同名视频号，内容以 AI 工具测评和实战方法为主。
 
-这套体重管理搭子是我把自己减重 15 斤后那套方法（怎么吃、怎么记、平台期怎么办、什么时候该停下来）整理成的，开源出来是给你个人用的。**仅供个人使用，禁止商用。** 用着有帮助，给个 ⭐ 就行。
-
-有问题、想交流，公众号里找我就行。
+本项目及 TOMOAI 其他开放项目**仅供个人学习与自用，禁止商用**（包括但不限于销售、出租、集成进付费产品、对外提供有偿服务、在商业环境中使用）。第三方依赖、工具与素材遵循各自许可。完整条款见 [LICENSE](LICENSE)。
 
 <div align="center">
 
-**扫码关注公众号「智井AI」**
+| 微信公众号 · 智井AI | 微信视频号 · 智井AI |
+| :---: | :---: |
+| <img src="assets/brand/wechat-public-account.png" alt="智井AI 公众号二维码" width="220" /> | <img src="assets/brand/video-channel.png" alt="智井AI 视频号二维码" width="220" /> |
 
-<img src="./docs/zhijing-ai-qrcode.png" alt="智井AI 公众号二维码" width="240" />
+扫码关注，获取 AI 工具测评与实战更新。项目对你有帮助，可以给个 Star。
 
-</div>
-
----
-
-<div align="center">
-
-CC BY-NC 4.0 · 自由使用 / 修改 / 分享，**禁止商用，仅供个人使用**
-
-Made by [@NEKOINEKOI](https://github.com/NEKOINEKOI) · 智井AI
+[@NEKOINEKOI](https://github.com/NEKOINEKOI) · 智井AI · TOMOAI
 
 </div>
-
+<!-- TOMOAI:FOOTER:END -->
